@@ -1,5 +1,6 @@
 import faiss
 import numpy as np
+from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer
 from embed_model import embed_model
 from my_types import Chunk
@@ -17,6 +18,9 @@ def embeddings(chunks: list[Chunk]):
         show_progress_bar=True,
     ).astype(np.float32)
 
+    tokenized = [c["text"].lower().split() for c in chunks]
+    bm25 = BM25Okapi(tokenized)
+
     dim = chunk_embeddings.shape[1]  # 384
     faissIndex = faiss.IndexFlatIP(dim)
     faissIndex.add(chunk_embeddings)
@@ -27,5 +31,5 @@ def embeddings(chunks: list[Chunk]):
     print(f"Его эмбеддинг (первые 10 чисел): {chunk_embeddings[0][:10]}")
     print(f"Длина вектора (норма): {np.linalg.norm(chunk_embeddings[0]):.4f}")
 
-    return chunk_embeddings, faissIndex
+    return chunk_embeddings, faissIndex, bm25
 

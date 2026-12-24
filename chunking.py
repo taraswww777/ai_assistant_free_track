@@ -41,5 +41,6 @@ def chunking (pathString:Path, max_chars: int = 800) -> ResultSummary:
         avg_length=avg_length,
         top_source_count=top_source_count,
         embeddings=None,
-        faissIndex=None
+        faissIndex=None,
+        bm25=None,
     )

@@ -9,10 +9,11 @@ max_chars = 500
 
 resultSummary = chunking(DOCS_DIR, max_chars)
 
-[chunk_embeddings, faissIndex] = embeddings(resultSummary.chunks)
+[chunk_embeddings, faissIndex, bm25] = embeddings(resultSummary.chunks)
 
 resultSummary.embeddings = chunk_embeddings
 resultSummary.faissIndex = faissIndex
+resultSummary.bm25 = bm25
 
 
 questions = [
