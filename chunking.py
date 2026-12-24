@@ -1,11 +1,14 @@
+from dataclasses import dataclass
 from pathlib import Path
 from grab_documents import grab_documents
 from split_document_list_to_chunks import split_document_list_to_chunks
 from collections import Counter, defaultdict
+from my_types import ResultSummary, SourceCount
 
 
-def chunking (pathString:Path, max_chars: int = 800):
-    resultSummary = {}
+
+def chunking (pathString:Path, max_chars: int = 800) -> ResultSummary:
+    resultSummary:ResultSummary = {}
 
     documents = grab_documents(pathString)
     chunks = split_document_list_to_chunks(documents, max_chars)
@@ -22,22 +25,21 @@ def chunking (pathString:Path, max_chars: int = 800):
     chunk_count_per_file = Counter(chunk['source'] for chunk in chunks)
 
 
-    # Вывод результатов
-    resultSummary['count_docs'] = len(documents)
-    # print(f"Загружено документов: {len(documents)}")
-    resultSummary['count_chunks'] = len(chunks)
-    # print(f"Всего чанков: {len(chunks)}")
-    if chunks:  # Защита от деления на ноль
-        avg_length = sum(len(c['text']) for c in chunks) // len(chunks)
-        resultSummary['avg_length'] = avg_length
-        # print(f"Средняя длина чанка: {avg_length} символов")
+    avg_length = sum(len(c['text']) for c in chunks) // len(chunks) if chunks else None
 
-
-    # print("\nТоп-3 файла по количеству чанков:")
-    resultSummary['top_source_count'] = []
-    top_3_by_count = chunk_count_per_file.most_common(3)
-    for source, count in top_3_by_count:
-        resultSummary['top_source_count'].append({'source': source, 'count': count})
-        # print(f"  {source}: {count} чанков")
-
-    return resultSummary
+    # 3. Топ-3 файла по количеству чанков
+    top_source_count = [
+        SourceCount(source=source, count=count)
+        for source, count in chunk_count_per_file.most_common(3)
+    ]
+    
+    return ResultSummary(
+        documents=documents,
+        chunks=chunks,
+        count_docs=len(documents),
+        count_chunks=len(chunks),
+        avg_length=avg_length,
+        top_source_count=top_source_count,
+        embeddings=None,
+        faissIndex=None
+    )
